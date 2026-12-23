@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbf7ef">
+  <title>30 лет — История моей сестры</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="app" x-data="timelineApp()" x-cloak>
+    <header class="hero">
+      <div class="hero__glow hero__glow--left"></div>
+      <div class="hero__glow hero__glow--right"></div>
+      <div class="hero__content reveal">
+        <p class="eyebrow">Для моей сестры</p>
+        <h1>С днём рождения!</h1>
+        <p class="hero__age"><span>30</span> лет твоей истории</p>
+        <p class="hero__text">30 лет нашей общей истории — от первых шагов до сегодняшнего дня.</p>
+        <button class="scroll-cue" type="button" @click="scrollToTimeline" aria-label="Перейти к хронологии">
+          Листай вниз, чтобы вспомнить всё
+          <span class="scroll-cue__arrow">↓</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="timeline" id="timeline" aria-label="Хронология от 1 до 30 лет">
+        <div class="timeline__progress" :style="{ height: progress + '%' }"></div>
+        <div class="timeline__line"></div>
+
+        <template x-for="(item, index) in items" :key="item.age">
+          <article
+            class="timeline-item"
+            :class="{ 'timeline-item--left': index % 2 === 0, 'timeline-item--right': index % 2 === 1, 'timeline-item--active': activeAge === item.age, 'timeline-item--final': item.age === 30 }"
+            :data-age="item.age"
+          >
+            <div class="timeline-point" :aria-label="'Возраст: ' + item.age">
+              <span x-text="item.age"></span>
+            </div>
+            <button class="year-card" type="button" @click="openYear(item.age)" :aria-label="'Открыть историю: ' + item.title">
+              <div class="year-card__top">
+                <span class="year-card__year" x-text="item.year"></span>
+                <span class="year-card__age" x-text="'Мне ' + item.age + ' ' + ageWord(item.age)"></span>
+              </div>
+              <div class="timeline-preview">
+                <div class="timeline-preview__photo" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M4 7h3l1.5-2h7L17 7h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Zm8 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0-2a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z"/></svg>
+                  <span>Фото года</span>
+                </div>
+                <div class="timeline-preview__event">
+                  <h2 x-text="item.title"></h2>
+                  <p x-text="item.summary"></p>
+                  <span class="year-card__link">Подробнее <span aria-hidden="true">→</span></span>
+                </div>
+              </div>
+            </button>
+          </article>
+        </template>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Наша история продолжается.</p>
+      <span>Брат и сестра</span>
+    </footer>
+
+    <!-- Модальное окно года -->
+    <div
+      class="modal"
+      x-show="selectedIndex !== null"
+      x-transition:enter="modal-enter"
+      x-transition:enter-start="modal-enter-start"
+      x-transition:leave="modal-leave"
+      x-transition:leave-end="modal-leave-end"
+      @keydown.escape.window="closeYear()"
+      @click.self="closeYear()"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+    >
+      <div class="modal__panel" x-show="selectedIndex !== null" x-transition>
+        <button class="modal__close" type="button" @click="closeYear()" aria-label="Закрыть">×</button>
+        <template x-if="selectedItem">
+          <div class="modal__content">
+            <header class="modal__header">
+              <p class="modal__kicker" x-text="selectedItem.year + ' · ' + selectedItem.age + ' лет'"></p>
+              <h2 id="modal-title" x-text="selectedItem.title"></h2>
+            </header>
+
+            <section class="photo-grid" aria-label="Фотографии года">
+              <template x-for="(photo, photoIndex) in displayPhotos(selectedItem)" :key="photoIndex">
+                <button class="photo-card" type="button" @click="openLightbox(photo)" :aria-label="'Увеличить фото: ' + photo.caption">
+                  <div class="photo-card__image" :class="{ 'photo-card__placeholder': photo.placeholder }">
+                    <img x-show="!photo.placeholder" :src="photo.src" :alt="photo.caption" @error="photo.placeholder = true">
+                    <div x-show="photo.placeholder" class="placeholder">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Zm8 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0-2a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z"/></svg>
+                      <span>Добавьте фото</span>
+                      <small x-text="'./photo/' + selectedItem.age + '_' + (photoIndex + 1) + '.jpg'"></small>
+                    </div>
+                  </div>
+                  <span class="photo-card__caption" x-text="photo.caption"></span>
+                </button>
+              </template>
+            </section>
+
+            <div class="modal__body">
+              <section class="story-block">
+                <h3>Главное событие</h3>
+                <p x-text="selectedItem.story"></p>
+                <div class="tags">
+                  <template x-for="tag in selectedItem.tags" :key="tag">
+                    <span x-text="tag"></span>
+                  </template>
+                </div>
+              </section>
+
+              <aside class="note-card" x-show="selectedItem.note">
+                <span class="note-card__label">Записка</span>
+                <p x-text="selectedItem.note"></p>
+              </aside>
+            </div>
+
+            <nav class="modal__nav" aria-label="Навигация по годам">
+              <button type="button" @click="previousYear()" :disabled="selectedIndex === 0">← Предыдущий год</button>
+              <button type="button" @click="nextYear()" :disabled="selectedIndex === items.length - 1">Следующий год →</button>
+            </nav>
+          </div>
+        </template>
+      </div>
+    </div>
+
+    <div class="lightbox" x-show="lightboxPhoto" x-transition @click="closeLightbox()" @keydown.escape.window="closeLightbox()" role="dialog" aria-modal="true">
+      <button type="button" class="lightbox__close" @click="closeLightbox()" aria-label="Закрыть фото">×</button>
+      <img :src="lightboxPhoto?.src" :alt="lightboxPhoto?.caption">
+      <p x-text="lightboxPhoto?.caption"></p>
+    </div>
+
+    <div class="confetti" x-show="selectedIndex === items.length - 1" aria-hidden="true">
+      <template x-for="n in 24" :key="n">
+        <i :style="{ '--n': n, '--x': ((n * 37) % 100) + '%' }"></i>
+      </template>
+    </div>
+  </div>
+
+  <script src="./timeline-data.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3/dist/cdn.min.js"></script>
+  <script>
+    window.addEventListener("error", function (event) {
+      if (event.target && event.target.tagName === "SCRIPT" && event.target.src && event.target.src.includes("alpinejs")) {
+        var local = document.createElement("script");
+        local.defer = true;
+        local.src = "./vendor/alpine.min.js";
+        document.head.appendChild(local);
+      }
+    }, true);
+
+    function timelineApp() {
+      return {
+        items: window.TIMELINE_DATA,
+        selectedIndex: null,
+        lightboxPhoto: null,
+        activeAge: 1,
+        progress: 0,
+
+        init() {
+          this.updateProgress();
+          window.addEventListener("scroll", () => this.updateProgress(), { passive: true });
+          window.addEventListener("resize", () => this.updateProgress());
+
+          // Нативный IntersectionObserver без дополнительных плагинов Alpine.
+          const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                observer.unobserve(entry.target);
+              }
+            });
+          }, { threshold: 0.16 });
+
+          document.querySelectorAll(".timeline-item").forEach((element) => observer.observe(element));
+        },
+
+        scrollToTimeline() {
+          document.getElementById("timeline").scrollIntoView({ behavior: "smooth" });
+        },
+
+        enterItem(element) {
+          element.classList.add("is-visible");
+        },
+
+        updateProgress() {
+          const timeline = document.getElementById("timeline");
+          if (!timeline) return;
+          const rect = timeline.getBoundingClientRect();
+          const view = window.innerHeight;
+          const passed = view * 0.58 - rect.top;
+          this.progress = Math.max(0, Math.min(100, (passed / rect.height) * 100));
+
+          let nearest = 1;
+          let nearestDistance = Infinity;
+          document.querySelectorAll(".timeline-item").forEach((element) => {
+            const elementRect = element.getBoundingClientRect();
+            const distance = Math.abs(elementRect.top + elementRect.height / 2 - view * 0.58);
+            if (distance < nearestDistance) {
+              nearestDistance = distance;
+              nearest = Number(element.dataset.age);
+            }
+          });
+          this.activeAge = nearest;
+        },
+
+        openYear(age) {
+          this.selectedIndex = this.items.findIndex((item) => item.age === age);
+          document.body.classList.add("modal-open");
+        },
+
+        closeYear() {
+          this.selectedIndex = null;
+          this.lightboxPhoto = null;
+          document.body.classList.remove("modal-open");
+        },
+
+        previousYear() {
+          if (this.selectedIndex > 0) this.selectedIndex -= 1;
+        },
+
+        nextYear() {
+          if (this.selectedIndex < this.items.length - 1) this.selectedIndex += 1;
+        },
+
+        get selectedItem() {
+          return this.selectedIndex === null ? null : this.items[this.selectedIndex];
+        },
+
+        displayPhotos(item) {
+          if (item.photos && item.photos.length) {
+            return item.photos.map((photo) => ({ ...photo, placeholder: false }));
+          }
+          return [
+            { src: "", caption: "Здесь будет главное фото года", placeholder: true },
+            { src: "", caption: "Здесь будет тёплое воспоминание", placeholder: true }
+          ];
+        },
+
+        openLightbox(photo) {
+          if (!photo.placeholder) this.lightboxPhoto = photo;
+        },
+
+        closeLightbox() {
+          this.lightboxPhoto = null;
+        },
+
+        ageWord(age) {
+          if (age % 10 === 1 && age % 100 !== 11) return "год";
+          if ([2, 3, 4].includes(age % 10) && ![12, 13, 14].includes(age % 100)) return "года";
+          return "лет";
+        }
+      };
+    }
+  </script>
+</body>
+</html>
