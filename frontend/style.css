@@ -25,6 +25,12 @@ button{font:inherit}
 .timeline__line,.timeline__progress{position:absolute;left:50%;top:0;bottom:0;width:2px;transform:translateX(-50%)}
 .timeline__line{background:rgba(190,127,117,.16)}
 .timeline__progress{z-index:2;bottom:auto;height:0;background:linear-gradient(var(--rose),var(--gold));transition:height .12s linear}
+.timeline-scrubber{position:absolute;z-index:12;left:50%;top:22px;width:44px;height:44px;display:grid;place-items:center;transform:translate(-50%,-50%);border:1px solid rgba(190,127,117,.42);border-radius:50%;background:var(--paper);box-shadow:0 8px 20px rgba(106,82,58,.16);color:var(--rose-dark);cursor:grab;touch-action:none;user-select:none;transition:box-shadow .25s ease,background .25s ease}
+.timeline-scrubber span{font-size:.9rem;transform:rotate(90deg)}
+.timeline-scrubber.is-dragging{cursor:grabbing;background:#fff8ef;box-shadow:0 10px 28px rgba(106,82,58,.24),0 0 0 8px rgba(190,127,117,.08)}
+.timeline-stage{position:relative;width:100%;height:54px;display:grid;place-items:center;clear:both;color:var(--rose-dark);font-family:Georgia,serif;font-size:.82rem;letter-spacing:.12em;text-transform:uppercase}
+.timeline-stage::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(190,127,117,.32)}
+.timeline-stage span{position:relative;z-index:2;padding:6px 14px;border:1px solid rgba(190,127,117,.28);border-radius:999px;background:var(--cream)}
 .timeline-item{min-height:270px;width:50%;position:relative;display:flex;align-items:center;opacity:0;transition:opacity .85s ease,transform .85s cubic-bezier(.2,.7,.2,1)}
 .timeline-item--left{margin-right:50%;justify-content:flex-end;padding-right:58px;transform:translate(-24px,25px)}
 .timeline-item--right{margin-left:50%;justify-content:flex-start;padding-left:58px;transform:translate(24px,25px)}
@@ -36,7 +42,7 @@ button{font:inherit}
 .timeline-item--left .timeline-point{right:-22px}
 .timeline-item--right .timeline-point{left:-22px}
 .timeline-item--active .timeline-point{background:var(--rose);color:white;transform:scale(1.12);box-shadow:0 0 0 8px rgba(190,127,117,.10),0 5px 18px rgba(106,82,58,.18);animation:pulse 2.2s ease-in-out infinite}
-.year-card{width:min(430px,100%);min-height:220px;border:1px solid rgba(196,177,151,.58);border-radius:3px;background:linear-gradient(rgba(255,255,255,.9),rgba(255,255,255,.9)),repeating-linear-gradient(0deg,transparent,transparent 27px,rgba(190,127,117,.06) 28px);box-shadow:7px 10px 24px rgba(106,82,58,.08);padding:18px 20px 16px;color:var(--ink);text-align:left;cursor:pointer;transition:transform .35s ease,box-shadow .35s ease,border-color .35s ease;position:relative}
+.year-card{width:min(430px,100%);min-height:250px;border:1px solid rgba(196,177,151,.58);border-radius:3px;background:linear-gradient(rgba(255,255,255,.9),rgba(255,255,255,.9)),repeating-linear-gradient(0deg,transparent,transparent 27px,rgba(190,127,117,.06) 28px);box-shadow:7px 10px 24px rgba(106,82,58,.08);padding:18px 20px 16px;color:var(--ink);text-align:left;cursor:pointer;transition:transform .35s ease,box-shadow .35s ease,border-color .35s ease;position:relative}
 .timeline-item--left .year-card{transform:rotate(-.55deg)}
 .timeline-item--right .year-card{transform:rotate(.55deg)}
 .timeline-item--left .year-card:hover{transform:translateY(-7px) rotate(-.55deg)}
@@ -46,11 +52,16 @@ button{font:inherit}
 .year-card__year{color:var(--rose-dark)}
 .year-card__age{margin-top:3px}
 .year-card__top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(222,205,184,.7)}
+.year-card{cursor:grab;touch-action:none;will-change:transform}
+.year-card.is-dragging{cursor:grabbing;box-shadow:12px 22px 38px rgba(106,82,58,.22)}
+.drag-handle{display:grid;place-items:center;width:34px;height:20px;border:1px solid rgba(190,127,117,.18);border-radius:999px;color:var(--rose-dark);font-size:.68rem;letter-spacing:-.12em;line-height:1;cursor:grab}
 .timeline-preview{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center}
 .timeline-preview__photo{height:145px;display:grid;place-content:center;justify-items:center;border:7px solid #fff;border-bottom-width:12px;background:repeating-linear-gradient(45deg,#eee8dc,#eee8dc 10px,#f4efe5 10px,#f4efe5 20px);box-shadow:0 6px 16px rgba(106,82,58,.12);color:#9a8b7c}
+.timeline-preview__photo img{width:100%;height:100%;object-fit:cover}
 .timeline-preview__photo svg{width:38px;fill:#b69f83;margin-bottom:5px}
 .timeline-preview__photo span{font-size:.72rem}
 .timeline-preview__event{min-width:0}
+.timeline-preview__note{display:block;margin:7px 0 10px;padding:7px 9px;border:1px solid rgba(190,127,117,.18);background:#f8f1db;font-family:"Segoe Print","Bradley Hand",cursive;font-size:.69rem;line-height:1.35;transform:rotate(-.25deg)}
 .year-card h2{margin:9px 0 5px;font-family:Georgia,serif;font-size:clamp(1.45rem,3vw,2rem);line-height:1.15;font-weight:400}
 .year-card p{margin:7px 0 14px;color:var(--muted);font-size:.92rem}
 .year-card__link{color:var(--rose-dark);font-size:.78rem;border-bottom:1px solid rgba(190,127,117,.24)}
@@ -89,11 +100,12 @@ button{font:inherit}
 @media(max-width:760px){
   .hero{min-height:92vh}.hero h1{font-size:clamp(3.2rem,16vw,5rem)}
   .timeline{width:100%;padding:50px 20px 90px 58px}.timeline__line,.timeline__progress{left:30px}
+  .timeline-scrubber{left:30px}
   .timeline-item,.timeline-item--left,.timeline-item--right{width:100%;min-height:240px;margin:0;padding:0;justify-content:flex-start}
   .timeline-item--left,.timeline-item--right{transform:translate(18px,20px)}.timeline-item.is-visible{transform:translate(0,0)}
   .timeline-item--left .timeline-point,.timeline-item--right .timeline-point{left:-28px;right:auto}
   .timeline-item::before,.timeline-item--left::before,.timeline-item--right::before{left:-28px;right:auto;width:28px}
-  .timeline-item--left .year-card,.timeline-item--right .year-card{transform:rotate(-.25deg)}.year-card{min-height:190px}
+  .timeline-item--left .year-card,.timeline-item--right .year-card{transform:rotate(-.25deg)}.year-card{min-height:250px}
   .modal{padding:10px}.modal__panel{max-height:calc(100vh - 20px)}.modal__header{padding:32px 56px 20px 22px}
   .photo-grid{grid-template-columns:1fr;padding:20px 22px 8px}.photo-card__image{height:220px}
   .modal__body{grid-template-columns:1fr;padding:22px}.modal__nav{padding:16px 22px 20px}

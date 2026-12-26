@@ -28,35 +28,11 @@
       <section class="timeline" id="timeline" aria-label="Хронология от 1 до 30 лет">
         <div class="timeline__progress" :style="{ height: progress + '%' }"></div>
         <div class="timeline__line"></div>
+        <div class="timeline-scrubber" id="timeline-scrubber" role="slider" aria-label="Перемотать хронологию" aria-valuemin="1" aria-valuemax="30" tabindex="0">
+          <span>↕</span>
+        </div>
 
-        <template x-for="(item, index) in items" :key="item.age">
-          <article
-            class="timeline-item"
-            :class="{ 'timeline-item--left': index % 2 === 0, 'timeline-item--right': index % 2 === 1, 'timeline-item--active': activeAge === item.age, 'timeline-item--final': item.age === 30 }"
-            :data-age="item.age"
-          >
-            <div class="timeline-point" :aria-label="'Возраст: ' + item.age">
-              <span x-text="item.age"></span>
-            </div>
-            <button class="year-card" type="button" @click="openYear(item.age)" :aria-label="'Открыть историю: ' + item.title">
-              <div class="year-card__top">
-                <span class="year-card__year" x-text="item.year"></span>
-                <span class="year-card__age" x-text="'Мне ' + item.age + ' ' + ageWord(item.age)"></span>
-              </div>
-              <div class="timeline-preview">
-                <div class="timeline-preview__photo" aria-hidden="true">
-                  <svg viewBox="0 0 24 24"><path d="M4 7h3l1.5-2h7L17 7h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Zm8 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0-2a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z"/></svg>
-                  <span>Фото года</span>
-                </div>
-                <div class="timeline-preview__event">
-                  <h2 x-text="item.title"></h2>
-                  <p x-text="item.summary"></p>
-                  <span class="year-card__link">Подробнее <span aria-hidden="true">→</span></span>
-                </div>
-              </div>
-            </button>
-          </article>
-        </template>
+        <div id="timeline-list"></div>
       </section>
     </main>
 
@@ -144,17 +120,158 @@
   </div>
 
   <script src="./timeline-data.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3/dist/cdn.min.js"></script>
   <script>
-    window.addEventListener("error", function (event) {
-      if (event.target && event.target.tagName === "SCRIPT" && event.target.src && event.target.src.includes("alpinejs")) {
-        var local = document.createElement("script");
-        local.defer = true;
-        local.src = "./vendor/alpine.min.js";
-        document.head.appendChild(local);
-      }
-    }, true);
+    // Рендерим точки и карточки без Alpine: они всегда появляются даже при сбое CDN или локального скрипта.
+    (function renderTimeline() {
+      const list = document.getElementById("timeline-list");
+      const ageWord = (age) => {
+        if (age % 10 === 1 && age % 100 !== 11) return "год";
+        if ([2, 3, 4].includes(age % 10) && ![12, 13, 14].includes(age % 100)) return "года";
+        return "лет";
+      };
 
+      window.TIMELINE_DATA.forEach((item, index) => {
+        if (index === 0 || item.stage !== window.TIMELINE_DATA[index - 1].stage) {
+          const divider = document.createElement("div");
+          divider.className = "timeline-stage";
+          divider.innerHTML = '<span>' + item.stage + '</span>';
+          list.appendChild(divider);
+        }
+
+        const article = document.createElement("article");
+        article.className = "timeline-item " + (index % 2 === 0 ? "timeline-item--left" : "timeline-item--right") + (item.age === 30 ? " timeline-item--final" : "");
+        article.dataset.age = item.age;
+        const previewPhoto = item.photos && item.photos[0];
+        const previewPhotoMarkup = previewPhoto
+          ? '<img src="' + previewPhoto.src + '" alt="' + previewPhoto.caption + '">'
+          : '<svg viewBox="0 0 24 24"><path d="M4 7h3l1.5-2h7L17 7h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Zm8 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0-2a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z"/></svg><span>Фото года</span>';
+        article.innerHTML =
+          '<div class="timeline-point" aria-label="Возраст: ' + item.age + '"><span>' + item.age + '</span></div>' +
+          '<button class="year-card" type="button" data-age="' + item.age + '" aria-label="Открыть историю: ' + item.title + '">' +
+            '<div class="year-card__top">' +
+              '<span class="year-card__year">' + item.year + '</span>' +
+              '<span class="drag-handle" aria-hidden="true" title="Потяни карточку">•••</span>' +
+              '<span class="year-card__age">Мне ' + item.age + ' ' + ageWord(item.age) + '</span>' +
+            '</div>' +
+            '<div class="timeline-preview">' +
+              '<div class="timeline-preview__photo" aria-hidden="true">' +
+                previewPhotoMarkup +
+              '</div>' +
+              '<div class="timeline-preview__event">' +
+                '<h2>' + item.title + '</h2>' +
+                '<p>' + item.summary + '</p>' +
+                '<span class="timeline-preview__note">Записка: ' + (item.note || "текст воспоминания для этого года") + '</span>' +
+                '<span class="year-card__link">Подробнее <span aria-hidden="true">→</span></span>' +
+              '</div>' +
+            '</div>' +
+          '</button>';
+
+        article.querySelector(".year-card").addEventListener("click", () => {
+          if (article.querySelector(".year-card").dataset.dragged === "true") return;
+          const app = document.getElementById("app");
+          const data = app && (app.__x ? app.__x.$data : app._x_dataStack && app._x_dataStack[0]);
+          if (data) data.openYear(item.age);
+        });
+        list.appendChild(article);
+      });
+
+      // Карточки можно потянуть: после отпускания они мягко возвращаются на место.
+      document.querySelectorAll(".year-card").forEach((card) => {
+        let startX = 0;
+        let startY = 0;
+        let dragging = false;
+
+        card.addEventListener("pointerdown", (event) => {
+          if (event.pointerType === "mouse" && event.button !== 0) return;
+          dragging = true;
+          startX = event.clientX;
+          startY = event.clientY;
+          card.dataset.dragged = "false";
+          card.setPointerCapture(event.pointerId);
+          card.classList.add("is-dragging");
+        });
+
+        card.addEventListener("pointermove", (event) => {
+          if (!dragging) return;
+          const dx = Math.max(-38, Math.min(38, event.clientX - startX));
+          const dy = Math.max(-24, Math.min(24, event.clientY - startY));
+          if (Math.abs(dx) > 5 || Math.abs(dy) > 5) card.dataset.dragged = "true";
+          card.style.transition = "transform 0.05s linear";
+          card.style.transform = "translate3d(" + dx + "px," + dy + "px,0) rotate(" + (dx / 12) + "deg)";
+        });
+
+        const releaseCard = (event) => {
+          if (!dragging) return;
+          dragging = false;
+          card.classList.remove("is-dragging");
+          card.style.transition = "transform 0.55s cubic-bezier(.2,.8,.2,1)";
+          card.style.transform = "";
+          if (card.dataset.dragged === "true") {
+            window.setTimeout(() => { card.dataset.dragged = "false"; }, 350);
+          }
+        };
+
+        card.addEventListener("pointerup", releaseCard);
+        card.addEventListener("pointercancel", releaseCard);
+
+      });
+
+      // Бегунок на линии позволяет перетаскиванием перематывать хронологию.
+      const timeline = document.getElementById("timeline");
+      const scrubber = document.getElementById("timeline-scrubber");
+      let scrubDragging = false;
+
+      const scrubToPointer = (event) => {
+        const rect = timeline.getBoundingClientRect();
+        const y = Math.max(22, Math.min(rect.height - 22, event.clientY - rect.top));
+        scrubber.style.top = (y - 22) + "px";
+        const ratio = y / rect.height;
+        const target = window.scrollY + rect.top + y - window.innerHeight * 0.58;
+        window.scrollTo({ top: target, behavior: "auto" });
+        const age = Math.max(1, Math.min(30, Math.round(ratio * 30)));
+        scrubber.setAttribute("aria-valuenow", age);
+      };
+
+      scrubber.addEventListener("pointerdown", (event) => {
+        scrubDragging = true;
+        scrubber.setPointerCapture(event.pointerId);
+        scrubber.classList.add("is-dragging");
+        scrubToPointer(event);
+      });
+      scrubber.addEventListener("pointermove", (event) => {
+        if (scrubDragging) scrubToPointer(event);
+      });
+      scrubber.addEventListener("pointerup", () => {
+        scrubDragging = false;
+        scrubber.classList.remove("is-dragging");
+      });
+      scrubber.addEventListener("pointercancel", () => {
+        scrubDragging = false;
+        scrubber.classList.remove("is-dragging");
+      });
+      scrubber.addEventListener("keydown", (event) => {
+        if (!["ArrowUp", "ArrowDown", "PageUp", "PageDown"].includes(event.key)) return;
+        event.preventDefault();
+        const rect = timeline.getBoundingClientRect();
+        const step = event.key.includes("Page") ? rect.height * 0.16 : rect.height / 30;
+        const direction = event.key === "ArrowUp" || event.key === "PageUp" ? -1 : 1;
+        window.scrollBy({ top: step * direction, behavior: "smooth" });
+      });
+
+      const syncScrubber = () => {
+        if (scrubDragging) return;
+        const rect = timeline.getBoundingClientRect();
+        const y = Math.max(22, Math.min(rect.height - 22, window.innerHeight * 0.58 - rect.top));
+        scrubber.style.top = (y - 22) + "px";
+      };
+      window.addEventListener("scroll", syncScrubber, { passive: true });
+      window.addEventListener("resize", syncScrubber);
+      syncScrubber();
+    })();
+  </script>
+  <!-- Локальная копия нужна для надёжной работы через file:// и Docker. -->
+  <script defer src="./vendor/alpine.min.js"></script>
+  <script>
     function timelineApp() {
       return {
         items: window.TIMELINE_DATA,

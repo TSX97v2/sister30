@@ -1,0 +1,8 @@
+services:
+  sister30:
+    build:
+      context: ./frontend
+    container_name: sister30
+    ports:
+      - "3000:80"
+    restart: unless-stopped
