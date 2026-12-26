@@ -3,378 +3,77 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fbf7ef">
-  <title>30 лет — История моей сестры</title>
+  <title></title>
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <div id="app" x-data="timelineApp()" x-cloak>
-    <header class="hero">
-      <div class="hero__glow hero__glow--left"></div>
-      <div class="hero__glow hero__glow--right"></div>
-      <div class="hero__content reveal">
-        <p class="eyebrow">Для моей сестры</p>
-        <h1>С днём рождения!</h1>
-        <p class="hero__age"><span>30</span> лет твоей истории</p>
-        <p class="hero__text">30 лет нашей общей истории — от первых шагов до сегодняшнего дня.</p>
-        <button class="scroll-cue" type="button" @click="scrollToTimeline" aria-label="Перейти к хронологии">
-          Листай вниз, чтобы вспомнить всё
-          <span class="scroll-cue__arrow">↓</span>
-        </button>
-      </div>
-    </header>
+  <main class="life" aria-label="Линия жизни">
+    <div class="life__line" aria-hidden="true"></div>
+    <div id="photo-list" class="photo-list"></div>
+  </main>
 
-    <main>
-      <section class="timeline" id="timeline" aria-label="Хронология от 1 до 30 лет">
-        <div class="timeline__progress" :style="{ height: progress + '%' }"></div>
-        <div class="timeline__line"></div>
-        <div class="timeline-scrubber" id="timeline-scrubber" role="slider" aria-label="Перемотать хронологию" aria-valuemin="1" aria-valuemax="30" tabindex="0">
-          <span>↕</span>
-        </div>
-
-        <div id="timeline-list"></div>
-      </section>
-    </main>
-
-    <footer class="footer">
-      <p>Наша история продолжается.</p>
-      <span>Брат и сестра</span>
-    </footer>
-
-    <!-- Модальное окно года -->
-    <div
-      class="modal"
-      x-show="selectedIndex !== null"
-      x-transition:enter="modal-enter"
-      x-transition:enter-start="modal-enter-start"
-      x-transition:leave="modal-leave"
-      x-transition:leave-end="modal-leave-end"
-      @keydown.escape.window="closeYear()"
-      @click.self="closeYear()"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="modal-title"
-    >
-      <div class="modal__panel" x-show="selectedIndex !== null" x-transition>
-        <button class="modal__close" type="button" @click="closeYear()" aria-label="Закрыть">×</button>
-        <template x-if="selectedItem">
-          <div class="modal__content">
-            <header class="modal__header">
-              <p class="modal__kicker" x-text="selectedItem.year + ' · ' + selectedItem.age + ' лет'"></p>
-              <h2 id="modal-title" x-text="selectedItem.title"></h2>
-            </header>
-
-            <section class="photo-grid" aria-label="Фотографии года">
-              <template x-for="(photo, photoIndex) in displayPhotos(selectedItem)" :key="photoIndex">
-                <button class="photo-card" type="button" @click="openLightbox(photo)" :aria-label="'Увеличить фото: ' + photo.caption">
-                  <div class="photo-card__image" :class="{ 'photo-card__placeholder': photo.placeholder }">
-                    <img x-show="!photo.placeholder" :src="photo.src" :alt="photo.caption" @error="photo.placeholder = true">
-                    <div x-show="photo.placeholder" class="placeholder">
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Zm8 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0-2a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z"/></svg>
-                      <span>Добавьте фото</span>
-                      <small x-text="'./photo/' + selectedItem.age + '_' + (photoIndex + 1) + '.jpg'"></small>
-                    </div>
-                  </div>
-                  <span class="photo-card__caption" x-text="photo.caption"></span>
-                </button>
-              </template>
-            </section>
-
-            <div class="modal__body">
-              <section class="story-block">
-                <h3>Главное событие</h3>
-                <p x-text="selectedItem.story"></p>
-                <div class="tags">
-                  <template x-for="tag in selectedItem.tags" :key="tag">
-                    <span x-text="tag"></span>
-                  </template>
-                </div>
-              </section>
-
-              <aside class="note-card" x-show="selectedItem.note">
-                <span class="note-card__label">Записка</span>
-                <p x-text="selectedItem.note"></p>
-              </aside>
-            </div>
-
-            <nav class="modal__nav" aria-label="Навигация по годам">
-              <button type="button" @click="previousYear()" :disabled="selectedIndex === 0">← Предыдущий год</button>
-              <button type="button" @click="nextYear()" :disabled="selectedIndex === items.length - 1">Следующий год →</button>
-            </nav>
-          </div>
-        </template>
-      </div>
-    </div>
-
-    <div class="lightbox" x-show="lightboxPhoto" x-transition @click="closeLightbox()" @keydown.escape.window="closeLightbox()" role="dialog" aria-modal="true">
-      <button type="button" class="lightbox__close" @click="closeLightbox()" aria-label="Закрыть фото">×</button>
-      <img :src="lightboxPhoto?.src" :alt="lightboxPhoto?.caption">
-      <p x-text="lightboxPhoto?.caption"></p>
-    </div>
-
-    <div class="confetti" x-show="selectedIndex === items.length - 1" aria-hidden="true">
-      <template x-for="n in 24" :key="n">
-        <i :style="{ '--n': n, '--x': ((n * 37) % 100) + '%' }"></i>
-      </template>
-    </div>
+  <div id="lightbox" class="lightbox" hidden>
+    <button id="lightbox-close" class="lightbox__close" type="button" aria-label="Закрыть">×</button>
+    <img id="lightbox-image" src="" alt="">
   </div>
 
   <script src="./timeline-data.js"></script>
   <script>
-    // Рендерим точки и карточки без Alpine: они всегда появляются даже при сбое CDN или локального скрипта.
-    (function renderTimeline() {
-      const list = document.getElementById("timeline-list");
-      const ageWord = (age) => {
-        if (age % 10 === 1 && age % 100 !== 11) return "год";
-        if ([2, 3, 4].includes(age % 10) && ![12, 13, 14].includes(age % 100)) return "года";
-        return "лет";
-      };
+    (function renderLife() {
+      const list = document.getElementById("photo-list");
+      const lightbox = document.getElementById("lightbox");
+      const lightboxImage = document.getElementById("lightbox-image");
+      let photoIndex = 0;
 
-      window.TIMELINE_DATA.forEach((item, index) => {
-        if (index === 0 || item.stage !== window.TIMELINE_DATA[index - 1].stage) {
+      window.LIFE_PHOTOS.forEach((stage, stageIndex) => {
+        if (stageIndex > 0) {
           const divider = document.createElement("div");
-          divider.className = "timeline-stage";
-          divider.innerHTML = '<span>' + item.stage + '</span>';
+          divider.className = "stage-divider";
           list.appendChild(divider);
         }
 
-        const article = document.createElement("article");
-        article.className = "timeline-item " + (index % 2 === 0 ? "timeline-item--left" : "timeline-item--right") + (item.age === 30 ? " timeline-item--final" : "");
-        article.dataset.age = item.age;
-        const previewPhoto = item.photos && item.photos[0];
-        const previewPhotoMarkup = previewPhoto
-          ? '<img src="' + previewPhoto.src + '" alt="' + previewPhoto.caption + '">'
-          : '<svg viewBox="0 0 24 24"><path d="M4 7h3l1.5-2h7L17 7h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Zm8 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0-2a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z"/></svg><span>Фото года</span>';
-        article.innerHTML =
-          '<div class="timeline-point" aria-label="Возраст: ' + item.age + '"><span>' + item.age + '</span></div>' +
-          '<button class="year-card" type="button" data-age="' + item.age + '" aria-label="Открыть историю: ' + item.title + '">' +
-            '<div class="year-card__top">' +
-              '<span class="year-card__year">' + item.year + '</span>' +
-              '<span class="drag-handle" aria-hidden="true" title="Потяни карточку">•••</span>' +
-              '<span class="year-card__age">Мне ' + item.age + ' ' + ageWord(item.age) + '</span>' +
-            '</div>' +
-            '<div class="timeline-preview">' +
-              '<div class="timeline-preview__photo" aria-hidden="true">' +
-                previewPhotoMarkup +
-              '</div>' +
-              '<div class="timeline-preview__event">' +
-                '<h2>' + item.title + '</h2>' +
-                '<p>' + item.summary + '</p>' +
-                '<span class="timeline-preview__note">Записка: ' + (item.note || "текст воспоминания для этого года") + '</span>' +
-                '<span class="year-card__link">Подробнее <span aria-hidden="true">→</span></span>' +
-              '</div>' +
-            '</div>' +
-          '</button>';
+        stage.photos.forEach((photo) => {
+          photoIndex += 1;
+          const item = document.createElement("article");
+          item.className = "photo-item " + (photoIndex % 2 ? "photo-item--left" : "photo-item--right");
 
-        article.querySelector(".year-card").addEventListener("click", () => {
-          if (article.querySelector(".year-card").dataset.dragged === "true") return;
-          const app = document.getElementById("app");
-          const data = app && (app.__x ? app.__x.$data : app._x_dataStack && app._x_dataStack[0]);
-          if (data) data.openYear(item.age);
-        });
-        list.appendChild(article);
-      });
+          const button = document.createElement("button");
+          button.className = "photo-card";
+          button.type = "button";
+          button.setAttribute("aria-label", "Открыть фото");
 
-      // Карточки можно потянуть: после отпускания они мягко возвращаются на место.
-      document.querySelectorAll(".year-card").forEach((card) => {
-        let startX = 0;
-        let startY = 0;
-        let dragging = false;
+          const image = document.createElement("img");
+          image.src = photo.src;
+          image.alt = "";
+          image.loading = "lazy";
+          image.decoding = "async";
 
-        card.addEventListener("pointerdown", (event) => {
-          if (event.pointerType === "mouse" && event.button !== 0) return;
-          dragging = true;
-          startX = event.clientX;
-          startY = event.clientY;
-          card.dataset.dragged = "false";
-          card.setPointerCapture(event.pointerId);
-          card.classList.add("is-dragging");
-        });
-
-        card.addEventListener("pointermove", (event) => {
-          if (!dragging) return;
-          const dx = Math.max(-38, Math.min(38, event.clientX - startX));
-          const dy = Math.max(-24, Math.min(24, event.clientY - startY));
-          if (Math.abs(dx) > 5 || Math.abs(dy) > 5) card.dataset.dragged = "true";
-          card.style.transition = "transform 0.05s linear";
-          card.style.transform = "translate3d(" + dx + "px," + dy + "px,0) rotate(" + (dx / 12) + "deg)";
-        });
-
-        const releaseCard = (event) => {
-          if (!dragging) return;
-          dragging = false;
-          card.classList.remove("is-dragging");
-          card.style.transition = "transform 0.55s cubic-bezier(.2,.8,.2,1)";
-          card.style.transform = "";
-          if (card.dataset.dragged === "true") {
-            window.setTimeout(() => { card.dataset.dragged = "false"; }, 350);
-          }
-        };
-
-        card.addEventListener("pointerup", releaseCard);
-        card.addEventListener("pointercancel", releaseCard);
-
-      });
-
-      // Бегунок на линии позволяет перетаскиванием перематывать хронологию.
-      const timeline = document.getElementById("timeline");
-      const scrubber = document.getElementById("timeline-scrubber");
-      let scrubDragging = false;
-
-      const scrubToPointer = (event) => {
-        const rect = timeline.getBoundingClientRect();
-        const y = Math.max(22, Math.min(rect.height - 22, event.clientY - rect.top));
-        scrubber.style.top = (y - 22) + "px";
-        const ratio = y / rect.height;
-        const target = window.scrollY + rect.top + y - window.innerHeight * 0.58;
-        window.scrollTo({ top: target, behavior: "auto" });
-        const age = Math.max(1, Math.min(30, Math.round(ratio * 30)));
-        scrubber.setAttribute("aria-valuenow", age);
-      };
-
-      scrubber.addEventListener("pointerdown", (event) => {
-        scrubDragging = true;
-        scrubber.setPointerCapture(event.pointerId);
-        scrubber.classList.add("is-dragging");
-        scrubToPointer(event);
-      });
-      scrubber.addEventListener("pointermove", (event) => {
-        if (scrubDragging) scrubToPointer(event);
-      });
-      scrubber.addEventListener("pointerup", () => {
-        scrubDragging = false;
-        scrubber.classList.remove("is-dragging");
-      });
-      scrubber.addEventListener("pointercancel", () => {
-        scrubDragging = false;
-        scrubber.classList.remove("is-dragging");
-      });
-      scrubber.addEventListener("keydown", (event) => {
-        if (!["ArrowUp", "ArrowDown", "PageUp", "PageDown"].includes(event.key)) return;
-        event.preventDefault();
-        const rect = timeline.getBoundingClientRect();
-        const step = event.key.includes("Page") ? rect.height * 0.16 : rect.height / 30;
-        const direction = event.key === "ArrowUp" || event.key === "PageUp" ? -1 : 1;
-        window.scrollBy({ top: step * direction, behavior: "smooth" });
-      });
-
-      const syncScrubber = () => {
-        if (scrubDragging) return;
-        const rect = timeline.getBoundingClientRect();
-        const y = Math.max(22, Math.min(rect.height - 22, window.innerHeight * 0.58 - rect.top));
-        scrubber.style.top = (y - 22) + "px";
-      };
-      window.addEventListener("scroll", syncScrubber, { passive: true });
-      window.addEventListener("resize", syncScrubber);
-      syncScrubber();
-    })();
-  </script>
-  <!-- Локальная копия нужна для надёжной работы через file:// и Docker. -->
-  <script defer src="./vendor/alpine.min.js"></script>
-  <script>
-    function timelineApp() {
-      return {
-        items: window.TIMELINE_DATA,
-        selectedIndex: null,
-        lightboxPhoto: null,
-        activeAge: 1,
-        progress: 0,
-
-        init() {
-          this.updateProgress();
-          window.addEventListener("scroll", () => this.updateProgress(), { passive: true });
-          window.addEventListener("resize", () => this.updateProgress());
-
-          // Нативный IntersectionObserver без дополнительных плагинов Alpine.
-          const observer = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-              if (entry.isIntersecting) {
-                entry.target.classList.add("is-visible");
-                observer.unobserve(entry.target);
-              }
-            });
-          }, { threshold: 0.16 });
-
-          document.querySelectorAll(".timeline-item").forEach((element) => observer.observe(element));
-        },
-
-        scrollToTimeline() {
-          document.getElementById("timeline").scrollIntoView({ behavior: "smooth" });
-        },
-
-        enterItem(element) {
-          element.classList.add("is-visible");
-        },
-
-        updateProgress() {
-          const timeline = document.getElementById("timeline");
-          if (!timeline) return;
-          const rect = timeline.getBoundingClientRect();
-          const view = window.innerHeight;
-          const passed = view * 0.58 - rect.top;
-          this.progress = Math.max(0, Math.min(100, (passed / rect.height) * 100));
-
-          let nearest = 1;
-          let nearestDistance = Infinity;
-          document.querySelectorAll(".timeline-item").forEach((element) => {
-            const elementRect = element.getBoundingClientRect();
-            const distance = Math.abs(elementRect.top + elementRect.height / 2 - view * 0.58);
-            if (distance < nearestDistance) {
-              nearestDistance = distance;
-              nearest = Number(element.dataset.age);
-            }
+          button.appendChild(image);
+          button.addEventListener("click", () => {
+            lightboxImage.src = photo.src;
+            lightbox.hidden = false;
+            document.body.classList.add("lightbox-open");
           });
-          this.activeAge = nearest;
-        },
 
-        openYear(age) {
-          this.selectedIndex = this.items.findIndex((item) => item.age === age);
-          document.body.classList.add("modal-open");
-        },
+          item.appendChild(button);
+          list.appendChild(item);
+        });
+      });
 
-        closeYear() {
-          this.selectedIndex = null;
-          this.lightboxPhoto = null;
-          document.body.classList.remove("modal-open");
-        },
+      function closeLightbox() {
+        lightbox.hidden = true;
+        lightboxImage.src = "";
+        document.body.classList.remove("lightbox-open");
+      }
 
-        previousYear() {
-          if (this.selectedIndex > 0) this.selectedIndex -= 1;
-        },
-
-        nextYear() {
-          if (this.selectedIndex < this.items.length - 1) this.selectedIndex += 1;
-        },
-
-        get selectedItem() {
-          return this.selectedIndex === null ? null : this.items[this.selectedIndex];
-        },
-
-        displayPhotos(item) {
-          if (item.photos && item.photos.length) {
-            return item.photos.map((photo) => ({ ...photo, placeholder: false }));
-          }
-          return [
-            { src: "", caption: "Здесь будет главное фото года", placeholder: true },
-            { src: "", caption: "Здесь будет тёплое воспоминание", placeholder: true }
-          ];
-        },
-
-        openLightbox(photo) {
-          if (!photo.placeholder) this.lightboxPhoto = photo;
-        },
-
-        closeLightbox() {
-          this.lightboxPhoto = null;
-        },
-
-        ageWord(age) {
-          if (age % 10 === 1 && age % 100 !== 11) return "год";
-          if ([2, 3, 4].includes(age % 10) && ![12, 13, 14].includes(age % 100)) return "года";
-          return "лет";
-        }
-      };
-    }
+      document.getElementById("lightbox-close").addEventListener("click", closeLightbox);
+      lightbox.addEventListener("click", (event) => {
+        if (event.target === lightbox) closeLightbox();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeLightbox();
+      });
+    })();
   </script>
 </body>
 </html>
