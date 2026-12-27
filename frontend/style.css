@@ -193,11 +193,10 @@ body.lightbox-open { overflow: hidden; }
 .grisha-branch {
   position: absolute;
   z-index: 3;
-  left: 50%;
+  left: calc(50% + 1px);
   top: var(--grisha-top, 50%);
   bottom: 0;
-  width: 82px;
-  transform: translateX(-50%);
+  width: 220px;
   pointer-events: none;
 }
 
@@ -206,7 +205,7 @@ body.lightbox-open { overflow: hidden; }
   position: absolute;
   left: 0;
   top: 0;
-  width: 82px;
+  width: 220px;
   height: 2px;
   background: rgba(190, 127, 117, .42);
 }
@@ -223,8 +222,8 @@ body.lightbox-open { overflow: hidden; }
 
 .grisha-branch span {
   position: absolute;
-  left: 58px;
-  top: 13px;
+  left: 190px;
+  top: -32px;
   padding: 4px 8px;
   border-radius: 999px;
   background: var(--cream);
@@ -540,14 +539,14 @@ body.lightbox-open { overflow: hidden; }
   .life__line { left: 30px; }
 
   .grisha-branch {
-    left: 30px;
-    width: 54px;
+    left: 31px;
+    width: 100px;
   }
 
-  .grisha-branch::before { width: 54px; }
+  .grisha-branch::before { width: 100px; }
 
   .grisha-branch span {
-    left: 34px;
+    left: 70px;
   }
 
   .stage-divider {
