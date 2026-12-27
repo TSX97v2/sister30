@@ -174,8 +174,11 @@
             const photoItems = stageElement.querySelectorAll(".photo-item");
             if (!photoItems.length) return;
 
-            const middlePhoto = photoItems[Math.floor(photoItems.length / 2)];
-            const top = middlePhoto.offsetTop + middlePhoto.offsetHeight / 2;
+            const grishaPhoto = photoItems.find((item) =>
+              item.querySelector("img")?.getAttribute("src") === "./photo/06-семья-и-сегодня/1.png"
+            );
+            const anchorPhoto = grishaPhoto || photoItems[0];
+            const top = anchorPhoto.offsetTop + anchorPhoto.offsetHeight / 2;
             stageElement.style.setProperty("--grisha-top", `${top}px`);
           };
 
