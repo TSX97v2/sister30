@@ -413,6 +413,7 @@ body.lightbox-open { overflow: hidden; }
 .photo-note {
   position: absolute;
   z-index: 8;
+  width: max-content;
   max-width: 250px;
   color: #704f38;
   font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
@@ -448,23 +449,24 @@ body.lightbox-open { overflow: hidden; }
   font-weight: 700;
 }
 
-.photo-note--position-0 { left: 4%; top: 8%; transform: rotate(-3deg); }
-.photo-note--position-1 { left: 10%; bottom: 8%; transform: rotate(2deg); }
-.photo-note--position-2 { right: 5%; top: 18%; transform: rotate(4deg); }
-.photo-note--position-3 { right: 12%; bottom: 10%; transform: rotate(-2deg); }
-.photo-note--position-4 { left: -2%; top: 48%; transform: rotate(3deg); }
-.photo-note--position-5 { right: 2%; top: 4%; transform: rotate(-4deg); }
-.photo-note--position-6 { left: 18%; bottom: -2%; transform: rotate(1deg); }
-.photo-note--position-7 { right: -4%; bottom: 20%; transform: rotate(3deg); }
+.photo-note--position-0 { top: 8%; }
+.photo-note--position-1 { top: 30%; }
+.photo-note--position-2 { top: 52%; }
+.photo-note--position-3 { top: 74%; }
+.photo-note--position-4 { top: 20%; }
+.photo-note--position-5 { top: 42%; }
+.photo-note--position-6 { top: 64%; }
+.photo-note--position-7 { top: 86%; }
 
 .photo-item--left .photo-note {
-  left: 4%;
-  right: auto;
+  left: calc(100% + 20px);
+  transform: rotate(-2deg);
 }
 
 .photo-item--right .photo-note {
-  left: auto;
-  right: 4%;
+  right: calc(100% + 20px);
+  text-align: right;
+  transform: rotate(2deg);
 }
 
 .photo-card__zoom {
@@ -693,8 +695,15 @@ body.lightbox-open { overflow: hidden; }
   .wedding-silhouette--groom { right: 2%; }
 
   .photo-note {
-    max-width: 180px;
+    position: relative;
+    left: auto;
+    right: auto;
+    width: min(80vw, 280px);
+    max-width: none;
+    margin: 18px 0 0;
     font-size: 20px;
+    text-align: left;
+    transform: rotate(-1deg);
   }
 
   .grisha-branch {
