@@ -181,9 +181,10 @@ body.lightbox-open { overflow: hidden; }
   left: 50%;
   top: 0;
   bottom: 0;
-  width: 2px;
+  width: 5px;
   transform: translateX(-50%);
-  background: rgba(190, 127, 117, .22);
+  background: rgba(190, 127, 117, .42);
+  box-shadow: 0 0 0 1px rgba(190, 127, 117, .08);
 }
 
 .photo-list { position: relative; z-index: 1; }
