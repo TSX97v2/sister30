@@ -67,7 +67,7 @@
                 x-intersect.once="seen = true">
                 <button class="photo-card" type="button"
                   :aria-label="'Открыть фото: ' + stage.title"
-                  :class="{ 'is-visible': seen, 'photo-card--reveal': stageIndex === 4 && photoIndex === 2 }"
+                  :class="{ 'is-visible': seen }"
                   @click="openLightbox(photo)">
                   <img :src="photo.src" alt="" loading="lazy" decoding="async"
                     @load="$el.closest('.photo-card').style.setProperty('--photo-ratio', $el.naturalWidth + '/' + $el.naturalHeight)">
@@ -79,7 +79,10 @@
                 </button>
                 <div class="photo-note"
                   x-show="photo.caption"
-                  :class="'photo-note--position-' + ((stageIndex * 3 + photoIndex) % 8)">
+                  :class="[
+                    'photo-note--position-' + ((stageIndex * 3 + photoIndex) % 8),
+                    stageIndex === 4 && photoIndex === 2 ? 'photo-note--small photo-note--blurred' : ''
+                  ]">
                   <span x-html="photo.captionHtml"></span>
                 </div>
               </article>
