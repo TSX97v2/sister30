@@ -188,6 +188,52 @@ body.lightbox-open { overflow: hidden; }
 
 .photo-list { position: relative; z-index: 1; }
 
+.stage { position: relative; }
+
+.grisha-branch {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 2687px;
+  bottom: 0;
+  width: 82px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.grisha-branch::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 82px;
+  height: 2px;
+  background: rgba(190, 127, 117, .42);
+}
+
+.grisha-branch::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: rgba(190, 127, 117, .42);
+}
+
+.grisha-branch span {
+  position: absolute;
+  left: 58px;
+  top: 13px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--cream);
+  color: var(--rose);
+  font-family: Georgia, serif;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
 .stage-divider {
   width: 100%;
   height: 86px;
@@ -492,6 +538,18 @@ body.lightbox-open { overflow: hidden; }
   }
 
   .life__line { left: 30px; }
+
+  .grisha-branch {
+    left: 30px;
+    top: 2402px;
+    width: 54px;
+  }
+
+  .grisha-branch::before { width: 54px; }
+
+  .grisha-branch span {
+    left: 34px;
+  }
 
   .stage-divider {
     width: calc(100% + 38px);

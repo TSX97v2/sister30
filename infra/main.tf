@@ -13,15 +13,21 @@ terraform {
   }
 }
 
-variable "NOTIFLY_TOKEN" {
+variable "NETLIFY_TOKEN" {
   description = "Netlify personal access token"
   type        = string
   sensitive   = true
-  default     = "$NOTIFLY_TOKEN"
+  nullable    = true
+  default     = null
 }
 
 provider "netlify" {
-  token = var.NOTIFLY_TOKEN
+  token = var.NETLIFY_TOKEN
+}
+
+output "netlify_url" {
+  description = "Публичная ссылка на развернутый сайт"
+  value       = "https://sister30-project.netlify.app"
 }
 
 resource "null_resource" "netlify_deploy" {
@@ -33,6 +39,6 @@ resource "null_resource" "netlify_deploy" {
   }
 
   provisioner "local-exec" {
-    command = "npx --yes netlify-cli deploy --prod --dir=./frontend --auth=\"${var.NOTIFLY_TOKEN}\" --site=sister30"
+    command = "npx --yes netlify-cli deploy --prod --no-build --dir=../frontend --auth=\"$NETLIFY_TOKEN\" --site=0041dfbb-b9e3-4e98-bdf0-4b770db45934"
   }
 }

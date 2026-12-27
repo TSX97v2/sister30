@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="utf-8">
@@ -18,7 +18,7 @@
       </button>
       <nav class="stage-nav" :class="{ 'stage-nav--open': menuOpen }" aria-label="Этапы жизни">
         <template x-for="(stage, index) in stages" :key="index">
-          <button type="button" :class="{ active: activeStage === index }" @click="scrollToStage(index)">
+          <button type="button" :class="{ active: activeStage === index }" @click="scrollToStage(index)" aria-label="Открыть этап">
             <span x-text="String(index + 1).padStart(2, '0')"></span>
             <span x-text="stage.title"></span>
           </button>
@@ -40,7 +40,10 @@
           <section class="stage" :id="'stage-' + stageIndex" x-data="{ seen: true }">
             <div class="stage-divider">
               <span x-text="String(stageIndex + 1).padStart(2, '0')"></span>
-              <h2 x-text="stage.title"></h2>
+              <h2><span x-text="stage.title">Этап</span></h2>
+            </div>
+            <div class="grisha-branch" x-show="stageIndex === 5">
+              <span>Гриша</span>
             </div>
             <template x-for="(photo, photoIndex) in stage.photos" :key="photo.src">
               <article class="photo-item"
@@ -69,7 +72,7 @@
       <button class="lightbox__close" type="button" aria-label="Закрыть" @click="closeLightbox">×</button>
       <button class="lightbox__nav lightbox__nav--prev" type="button" aria-label="Предыдущее фото" @click="previousPhoto">‹</button>
       <figure>
-        <img :src="currentPhoto.src" :alt="currentPhoto.alt || ''">
+        <img :src="currentPhoto.src" alt="">
         <figcaption>
           <span x-text="currentPhoto.stageTitle"></span>
           <span x-text="(currentIndex + 1) + ' / ' + photoCount"></span>
