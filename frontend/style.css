@@ -196,7 +196,7 @@ body.lightbox-open { overflow: hidden; }
   left: calc(50% + 1px);
   top: var(--grisha-top, 50%);
   bottom: 0;
-  width: 220px;
+  width: 660px;
   pointer-events: none;
 }
 
@@ -205,7 +205,7 @@ body.lightbox-open { overflow: hidden; }
   position: absolute;
   left: 0;
   top: 0;
-  width: 220px;
+  width: 660px;
   height: 2px;
   background: rgba(190, 127, 117, .42);
 }
@@ -222,7 +222,7 @@ body.lightbox-open { overflow: hidden; }
 
 .grisha-branch span {
   position: absolute;
-  left: 190px;
+  left: 630px;
   top: -32px;
   padding: 4px 8px;
   border-radius: 999px;
@@ -540,13 +540,13 @@ body.lightbox-open { overflow: hidden; }
 
   .grisha-branch {
     left: 31px;
-    width: 100px;
+    width: 300px;
   }
 
-  .grisha-branch::before { width: 100px; }
+  .grisha-branch::before { width: 300px; }
 
   .grisha-branch span {
-    left: 70px;
+    left: 270px;
   }
 
   .stage-divider {
