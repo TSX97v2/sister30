@@ -264,6 +264,7 @@ body.lightbox-open { overflow: hidden; }
   z-index: 4;
   margin-top: 0;
   padding: 8px 18px;
+  font-size: 24px;
   border-radius: 999px;
   background: rgba(251, 247, 239, .94);
   box-shadow: 0 6px 18px rgba(106, 82, 58, .08);
@@ -335,7 +336,7 @@ body.lightbox-open { overflow: hidden; }
 .wedding-silhouette {
   position: absolute;
   bottom: 8px;
-  width: 210px;
+  width: 230px;
   height: auto;
   stroke-width: 10;
   filter: drop-shadow(0 10px 18px rgba(106, 82, 58, .14));
@@ -347,12 +348,12 @@ body.lightbox-open { overflow: hidden; }
 }
 
 .wedding-silhouette--bride {
-  left: 12%;
+  left: 7%;
   transform: rotate(-1deg);
 }
 
 .wedding-silhouette--groom {
-  right: 12%;
+  right: 7%;
   transform: rotate(1deg);
 }
 
@@ -599,11 +600,11 @@ body.lightbox-open { overflow: hidden; }
   }
 
   .wedding-silhouette {
-    width: 120px;
+    width: 145px;
   }
 
-  .wedding-silhouette--bride { left: 7%; }
-  .wedding-silhouette--groom { right: 7%; }
+  .wedding-silhouette--bride { left: 2%; }
+  .wedding-silhouette--groom { right: 2%; }
 
   .grisha-branch {
     left: 31px;
