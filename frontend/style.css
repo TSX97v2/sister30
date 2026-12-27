@@ -397,20 +397,6 @@ body.lightbox-open { overflow: hidden; }
   background: var(--paper);
 }
 
-.photo-card__morph {
-  position: absolute;
-  z-index: 2;
-  inset: 0;
-  opacity: 0;
-  transform: scale(1.04);
-  transition: opacity .65s ease, transform .65s ease;
-}
-
-.photo-card:hover .photo-card__morph {
-  opacity: 1;
-  transform: scale(1);
-}
-
 .photo-note {
   position: absolute;
   z-index: 8;

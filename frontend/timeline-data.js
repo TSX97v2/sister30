@@ -54,8 +54,7 @@ window.LIFE_PHOTOS = [
       {"src":"./photo/04-вуз/7.jpg"},
       {"src":"./photo/04-вуз/8.jpg"},
       {"src":"./photo/04-вуз/9.jpg"},
-      {"src":"./photo/04-вуз/10.jpg"},
-      {"src":"./photo/04-вуз/11.jpg"}
+      {"src":"./photo/04-вуз/10.jpg"}
     ]
   },
   {
