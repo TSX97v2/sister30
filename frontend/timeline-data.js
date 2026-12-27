@@ -1,5 +1,6 @@
 window.LIFE_PHOTOS = [
   {
+    "title": "Младенчество",
     "photos": [
       {"src":"./photo/01-младенчество/1.jpg"},
       {"src":"./photo/01-младенчество/2.jpg"},
@@ -8,6 +9,7 @@ window.LIFE_PHOTOS = [
     ]
   },
   {
+    "title": "Детство и школа",
     "photos": [
       {"src":"./photo/02-детство-и-школа/1.jpg"},
       {"src":"./photo/02-детство-и-школа/2.jpg"},
@@ -21,6 +23,7 @@ window.LIFE_PHOTOS = [
     ]
   },
   {
+    "title": "Старшая школа",
     "photos": [
       {"src":"./photo/03-старшая-школа/1.jpg"},
       {"src":"./photo/03-старшая-школа/2.jpg"},
@@ -33,6 +36,7 @@ window.LIFE_PHOTOS = [
     ]
   },
   {
+    "title": "Вуз",
     "photos": [
       {"src":"./photo/04-вуз/1.jpg"},
       {"src":"./photo/04-вуз/2.jpg"},
@@ -48,6 +52,7 @@ window.LIFE_PHOTOS = [
     ]
   },
   {
+    "title": "Самостоятельная жизнь",
     "photos": [
       {"src":"./photo/05-самостоятельная-жизнь/1.jpg"},
       {"src":"./photo/05-самостоятельная-жизнь/2.jpg"},
@@ -57,6 +62,7 @@ window.LIFE_PHOTOS = [
     ]
   },
   {
+    "title": "Семья и сегодня",
     "photos": [
       {"src":"./photo/06-семья-и-сегодня/1.jpg"},
       {"src":"./photo/06-семья-и-сегодня/2.jpg"},
