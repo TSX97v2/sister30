@@ -39,9 +39,35 @@
         <template x-for="(stage, stageIndex) in stages" :key="stageIndex">
           <section class="stage" :id="'stage-' + stageIndex" x-data="{ seen: true }"
             x-init="stageIndex === 5 && scheduleGrishaPosition($el)">
-            <div class="stage-divider">
+            <div class="stage-divider" :class="{ 'stage-divider--wedding': stageIndex === 5 }">
               <span x-text="String(stageIndex + 1).padStart(2, '0')"></span>
               <h2><span x-text="stage.title">Этап</span></h2>
+              <template x-if="stageIndex === 5">
+                <div class="wedding-silhouettes">
+                  <svg class="wedding-silhouette wedding-silhouette--bride"
+                    viewBox="0 0 260 390" role="img" aria-label="Силуэт невесты">
+                    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="130" cy="68" r="38" stroke-width="9"/>
+                      <path d="M130 106c-28 14-42 43-44 82l-48 116h184l-48-116c-2-39-16-68-44-82z" stroke-width="9"/>
+                      <path d="M90 185c-28 4-48 22-61 48M170 185c28 4 48 22 61 48" stroke-width="9"/>
+                      <path d="M92 304c10 28 17 48 22 62M168 304c-10 28-17 48-22 62" stroke-width="9"/>
+                      <path d="M38 304h184" stroke-width="9"/>
+                      <path d="M95 54c18-24 58-25 74 3M106 116c12 18 36 18 48 0" stroke-width="7"/>
+                    </g>
+                  </svg>
+                  <svg class="wedding-silhouette wedding-silhouette--groom"
+                    viewBox="0 0 260 390" role="img" aria-label="Силуэт жениха">
+                    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="130" cy="72" r="38" stroke-width="9"/>
+                      <path d="M96 111h68l22 94-10 161h-92l-10-161z" stroke-width="9"/>
+                      <path d="M96 128c-30 12-50 36-61 75M164 128c30 12 50 36 61 75" stroke-width="9"/>
+                      <path d="M84 366h92M130 111v255" stroke-width="9"/>
+                      <path d="M112 144l18 34 18-34M130 178v188" stroke-width="7"/>
+                      <path d="M102 58c12-20 44-28 58-5" stroke-width="7"/>
+                    </g>
+                  </svg>
+                </div>
+              </template>
             </div>
             <div class="grisha-branch" x-show="stageIndex === 5">
               <span>Гриша</span>
@@ -59,32 +85,6 @@
                   <span class="photo-card__zoom">Увеличить</span>
                 </button>
               </article>
-              <template x-if="stageIndex === 5 && photoIndex === 6">
-              <div class="wedding-silhouettes">
-                <svg class="wedding-silhouette wedding-silhouette--bride"
-                  viewBox="0 0 260 390" role="img" aria-label="Силуэт невесты">
-                  <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="130" cy="68" r="38" stroke-width="7"/>
-                    <path d="M130 106c-28 14-42 43-44 82l-48 116h184l-48-116c-2-39-16-68-44-82z" stroke-width="7"/>
-                    <path d="M90 185c-28 4-48 22-61 48M170 185c28 4 48 22 61 48" stroke-width="7"/>
-                    <path d="M92 304c10 28 17 48 22 62M168 304c-10 28-17 48-22 62" stroke-width="7"/>
-                    <path d="M38 304h184" stroke-width="7"/>
-                    <path d="M95 54c18-24 58-25 74 3M106 116c12 18 36 18 48 0" stroke-width="5"/>
-                  </g>
-                </svg>
-                <svg class="wedding-silhouette wedding-silhouette--groom"
-                  viewBox="0 0 260 390" role="img" aria-label="Силуэт жениха">
-                  <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="130" cy="72" r="38" stroke-width="7"/>
-                    <path d="M96 111h68l22 94-10 161h-92l-10-161z" stroke-width="7"/>
-                    <path d="M96 128c-30 12-50 36-61 75M164 128c30 12 50 36 61 75" stroke-width="7"/>
-                    <path d="M84 366h92M130 111v255" stroke-width="7"/>
-                    <path d="M112 144l18 34 18-34M130 178v188" stroke-width="5"/>
-                    <path d="M102 58c12-20 44-28 58-5" stroke-width="5"/>
-                  </g>
-                </svg>
-              </div>
-              </template>
             </template>
           </section>
         </template>

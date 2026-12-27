@@ -253,6 +253,30 @@ body.lightbox-open { overflow: hidden; }
   );
 }
 
+.stage-divider--wedding {
+  height: 300px;
+  position: relative;
+  overflow: hidden;
+}
+
+.stage-divider--wedding h2 {
+  position: relative;
+  z-index: 4;
+  margin-top: 0;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(251, 247, 239, .94);
+  box-shadow: 0 6px 18px rgba(106, 82, 58, .08);
+}
+
+.stage-divider--wedding > span {
+  position: relative;
+  z-index: 4;
+  padding: 8px;
+  border-radius: 999px;
+  background: rgba(251, 247, 239, .94);
+}
+
 .stage-divider span {
   color: var(--rose);
   font-family: Georgia, serif;
@@ -301,17 +325,17 @@ body.lightbox-open { overflow: hidden; }
 .photo-item--right::before { left: 0; }
 
 .wedding-silhouettes {
-  position: relative;
+  position: absolute;
+  z-index: 2;
+  inset: 0;
   width: 100%;
-  height: 470px;
-  clear: both;
   color: rgba(74, 64, 56, .68);
 }
 
 .wedding-silhouette {
   position: absolute;
-  bottom: 18px;
-  width: min(340px, 32vw);
+  bottom: 8px;
+  width: 210px;
   height: auto;
   stroke-width: 10;
   filter: drop-shadow(0 10px 18px rgba(106, 82, 58, .14));
@@ -571,11 +595,11 @@ body.lightbox-open { overflow: hidden; }
   .life__line { left: 30px; }
 
   .wedding-silhouettes {
-    height: 390px;
+    height: 100%;
   }
 
   .wedding-silhouette {
-    width: 180px;
+    width: 120px;
   }
 
   .wedding-silhouette--bride { left: 7%; }
@@ -595,6 +619,10 @@ body.lightbox-open { overflow: hidden; }
   .stage-divider {
     width: calc(100% + 38px);
     margin-left: -38px;
+  }
+
+  .stage-divider--wedding {
+    height: 260px;
   }
 
   .photo-item,
