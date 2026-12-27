@@ -190,6 +190,19 @@ body.lightbox-open { overflow: hidden; }
 
 .stage { position: relative; }
 
+.globe-decoration {
+  position: absolute;
+  z-index: 0;
+  top: 44%;
+  left: 50%;
+  width: min(330px, 34vw);
+  height: auto;
+  opacity: .16;
+  pointer-events: none;
+  transform: translate(-50%, -50%) rotate(-4deg);
+  filter: saturate(.72);
+}
+
 .grisha-branch {
   position: absolute;
   z-index: 3;
@@ -590,6 +603,11 @@ body.lightbox-open { overflow: hidden; }
   }
 
   .life__line { left: 30px; }
+
+  .globe-decoration {
+    left: 30px;
+    width: 220px;
+  }
 
   .wedding-silhouettes {
     height: 100%;
