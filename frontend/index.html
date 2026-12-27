@@ -67,12 +67,21 @@
                 x-intersect.once="seen = true">
                 <button class="photo-card" type="button"
                   :aria-label="'Открыть фото: ' + stage.title"
-                  :class="{ 'is-visible': seen }"
+                  :class="{ 'is-visible': seen, 'photo-card--reveal': stageIndex === 4 && photoIndex === 2 }"
                   @click="openLightbox(photo)">
                   <img :src="photo.src" alt="" loading="lazy" decoding="async"
                     @load="$el.closest('.photo-card').style.setProperty('--photo-ratio', $el.naturalWidth + '/' + $el.naturalHeight)">
+                  <img x-show="stageIndex === 3 && photoIndex === 6"
+                    class="photo-card__morph"
+                    src="./photo/04-вуз/6.jpg"
+                    alt="">
                   <span class="photo-card__zoom">Увеличить</span>
                 </button>
+                <div class="photo-note"
+                  x-show="photo.caption"
+                  :class="'photo-note--position-' + ((stageIndex * 3 + photoIndex) % 8)">
+                  <span x-html="photo.captionHtml"></span>
+                </div>
               </article>
             </template>
           </section>
@@ -116,8 +125,49 @@
           this.flatPhotos = this.stages.flatMap((stage) =>
             stage.photos.map((photo) => ({ ...photo, stageTitle: stage.title }))
           );
+          this.loadPhotoCaptions();
           window.addEventListener("scroll", () => this.updateScrollState(), { passive: true });
           this.updateScrollState();
+        },
+
+        async loadPhotoCaptions() {
+          await Promise.all(this.flatPhotos.map(async (photo) => {
+            const captionPath = photo.src
+              .replace("./photo/", "./photo/captions/")
+              .replace(/\.(jpg|jpeg|png|webp)$/i, ".txt");
+
+            try {
+              const response = await fetch(captionPath);
+              if (!response.ok) return;
+
+              let caption = (await response.text())
+                .replace(/^\uFEFF?\s*Фраза:\s*/i, "")
+                .replace(/\s*TODO:[^\r\n]*$/i, "")
+                .trim();
+              if (!caption) return;
+
+              const escapeHtml = (value) => value
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;");
+
+              photo.caption = caption;
+              photo.captionHtml = escapeHtml(caption)
+                .replace(/\[\[([^\]]+)\]\]/g, '<em class="caption-highlight">$1</em>')
+                .replace(/\*([^*]+)\*/g, '<em class="caption-highlight">$1</em>')
+                .replace(/\r?\n/g, "<br>");
+              const sourcePhoto = this.stages
+                .flatMap((stage) => stage.photos)
+                .find((item) => item.src === photo.src);
+              if (sourcePhoto) {
+                sourcePhoto.caption = caption;
+                sourcePhoto.captionHtml = photo.captionHtml;
+              }
+            } catch {
+              photo.caption = "";
+              photo.captionHtml = "";
+            }
+          }));
         },
 
         scheduleGrishaPosition(stageElement) {
