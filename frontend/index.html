@@ -59,8 +59,8 @@
                   <span class="photo-card__zoom">Увеличить</span>
                 </button>
               </article>
-              <div class="wedding-silhouettes"
-                x-show="stageIndex === 5 && photoIndex === 6">
+              <template x-if="stageIndex === 5 && photoIndex === 6">
+              <div class="wedding-silhouettes">
                 <svg class="wedding-silhouette wedding-silhouette--bride"
                   viewBox="0 0 260 390" role="img" aria-label="Силуэт невесты">
                   <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
@@ -84,6 +84,7 @@
                   </g>
                 </svg>
               </div>
+              </template>
             </template>
           </section>
         </template>
