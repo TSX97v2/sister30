@@ -194,7 +194,7 @@ body.lightbox-open { overflow: hidden; }
   position: absolute;
   z-index: 3;
   left: 50%;
-  top: 2687px;
+  top: var(--grisha-top, 50%);
   bottom: 0;
   width: 82px;
   transform: translateX(-50%);
@@ -541,7 +541,6 @@ body.lightbox-open { overflow: hidden; }
 
   .grisha-branch {
     left: 30px;
-    top: 2402px;
     width: 54px;
   }
 
