@@ -607,6 +607,65 @@ body.lightbox-open { overflow: hidden; }
   transform: translateY(0);
 }
 
+.video-trigger {
+  position: absolute;
+  z-index: 9;
+  bottom: 18px;
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--rose);
+  font: 600 13px "Avenir Next", "Segoe UI", sans-serif;
+  box-shadow: 0 7px 18px rgba(106, 82, 58, .12);
+  cursor: pointer;
+  transition: .25s ease;
+}
+
+.photo-item--left .video-trigger { right: 58px; }
+.photo-item--right .video-trigger { left: 58px; }
+
+.video-trigger:hover {
+  background: white;
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(106, 82, 58, .18);
+}
+
+.video-modal {
+  position: fixed;
+  z-index: 90;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(44, 38, 33, .92);
+  padding: 50px;
+}
+
+.video-modal video {
+  width: min(960px, calc(100vw - 100px));
+  max-height: calc(100vh - 100px);
+  border: 10px solid white;
+  background: black;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .35);
+}
+
+.video-modal__close {
+  position: fixed;
+  z-index: 91;
+  right: 20px;
+  top: 20px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: white;
+  color: #4a4038;
+  font-size: 1.8rem;
+  line-height: 38px;
+  cursor: pointer;
+}
+
 @media (max-width: 760px) {
   .topbar {
     height: 62px;

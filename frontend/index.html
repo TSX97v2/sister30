@@ -85,6 +85,12 @@
                   ]">
                   <span x-html="photo.captionHtml"></span>
                 </div>
+                <button class="video-trigger"
+                  x-show="stageIndex === 2 && photoIndex === stage.photos.length - 2"
+                  type="button"
+                  @click.stop="openVideoModal">
+                  ▶ Видео
+                </button>
               </article>
             </template>
           </section>
@@ -108,6 +114,12 @@
       </figure>
       <button class="lightbox__nav lightbox__nav--next" type="button" aria-label="Следующее фото" @click="nextPhoto">›</button>
     </div>
+    <div class="video-modal" x-show="videoOpen" x-transition.opacity @keydown.window="handleVideoKeydown" @click.self="closeVideoModal">
+      <button class="video-modal__close" type="button" aria-label="Закрыть видео" @click="closeVideoModal">×</button>
+      <video x-ref="videoPlayer" controls preload="metadata" @click.stop>
+        <source src="./vedio/video.mp4" type="video/mp4">
+      </video>
+    </div>
   </div>
 
   <script src="./timeline-data.js"></script>
@@ -121,6 +133,7 @@
         activeStage: 0,
         progress: 0,
         lightboxOpen: false,
+        videoOpen: false,
         currentIndex: 0,
         currentPhoto: {},
 
@@ -235,6 +248,21 @@
           document.body.classList.remove("lightbox-open");
         },
 
+        openVideoModal() {
+          this.videoOpen = true;
+          document.body.classList.add("lightbox-open");
+        },
+
+        closeVideoModal() {
+          const video = this.$refs.videoPlayer;
+          if (video) {
+            video.pause();
+            video.currentTime = 0;
+          }
+          this.videoOpen = false;
+          document.body.classList.remove("lightbox-open");
+        },
+
         nextPhoto() {
           this.currentIndex = (this.currentIndex + 1) % this.flatPhotos.length;
           this.currentPhoto = this.flatPhotos[this.currentIndex];
@@ -250,6 +278,10 @@
           if (event.key === "Escape") this.closeLightbox();
           if (event.key === "ArrowRight") this.nextPhoto();
           if (event.key === "ArrowLeft") this.previousPhoto();
+        },
+
+        handleVideoKeydown(event) {
+          if (event.key === "Escape") this.closeVideoModal();
         }
       };
     }
