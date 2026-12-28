@@ -34,7 +34,7 @@
         <h1>Тридцать лет<br><em>истории</em></h1>
         <p class="life__count"><strong x-text="photoCount"></strong> моментов</p>
       </div>
-      <div class="life__line" aria-hidden="true"></div>
+      <div id="life-line" class="life__line" aria-hidden="true"></div>
       <div id="photo-list" class="photo-list">
         <template x-for="(stage, stageIndex) in stages" :key="stageIndex">
           <section class="stage" :id="'stage-' + stageIndex" x-data="{ seen: true }">
@@ -150,8 +150,19 @@
             stage.photos.map((photo) => ({ ...photo, stageTitle: stage.title }))
           );
           this.loadPhotoCaptions();
+          requestAnimationFrame(() => this.updateMainLineStart());
+          setTimeout(() => this.updateMainLineStart(), 250);
+          setTimeout(() => this.updateMainLineStart(), 1200);
           window.addEventListener("scroll", () => this.updateScrollState(), { passive: true });
+          window.addEventListener("resize", () => this.updateMainLineStart(), { passive: true });
           this.updateScrollState();
+        },
+
+        updateMainLineStart() {
+          const line = document.getElementById("life-line");
+          const firstStage = document.getElementById("stage-0");
+          if (!line || !firstStage) return;
+          line.style.top = `${firstStage.offsetTop}px`;
         },
 
         async loadPhotoCaptions() {
