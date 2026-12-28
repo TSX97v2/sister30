@@ -71,6 +71,10 @@
                   @click="openLightbox(photo)">
                   <img :src="photo.src" alt="" loading="lazy" decoding="async"
                     @load="$el.closest('.photo-card').style.setProperty('--photo-ratio', $el.naturalWidth + '/' + $el.naturalHeight)">
+                  <img x-show="stageIndex === 3 && photoIndex === 6"
+                    class="photo-card__morph"
+                    src="./photo/04-вуз/6.jpg"
+                    alt="">
                   <span class="photo-card__zoom">Увеличить</span>
                 </button>
                 <div class="photo-note"
