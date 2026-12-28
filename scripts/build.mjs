@@ -10,5 +10,6 @@ await Promise.all([
   cp(`${source}/style.css`, `${target}/style.css`),
   cp(`${source}/timeline-data.js`, `${target}/timeline-data.js`),
   cp(`${source}/photo`, `${target}/photo`, { recursive: true }),
+  cp(`${source}/vedio`, `${target}/vedio`, { recursive: true }),
   cp(`${source}/vendor`, `${target}/vendor`, { recursive: true })
 ]);
