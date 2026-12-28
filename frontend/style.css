@@ -676,6 +676,16 @@ body.lightbox-open { overflow: hidden; }
   transform: translateY(-2px);
 }
 
+.life-finale__family {
+  width: min(1120px, 100%);
+  height: auto;
+  display: block;
+  margin: 88px auto -130px;
+  object-fit: contain;
+  border-radius: 18px;
+  box-shadow: 0 24px 70px rgba(44, 38, 33, .12);
+}
+
 .video-trigger {
   position: absolute;
   z-index: 9;
