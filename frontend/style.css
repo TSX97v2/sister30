@@ -677,13 +677,16 @@ body.lightbox-open { overflow: hidden; }
 }
 
 .life-finale__family {
-  width: min(1120px, 100%);
+  width: 100vw;
+  max-width: none;
   height: auto;
   display: block;
-  margin: 88px auto -130px;
+  margin: 88px 0 -130px;
+  margin-left: 50%;
+  transform: translateX(-50%);
   object-fit: contain;
-  border-radius: 18px;
-  box-shadow: 0 24px 70px rgba(44, 38, 33, .12);
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .video-trigger {
