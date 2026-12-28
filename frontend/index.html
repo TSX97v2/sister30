@@ -37,8 +37,7 @@
       <div class="life__line" aria-hidden="true"></div>
       <div id="photo-list" class="photo-list">
         <template x-for="(stage, stageIndex) in stages" :key="stageIndex">
-          <section class="stage" :id="'stage-' + stageIndex" x-data="{ seen: true }"
-            x-init="stageIndex === 5 && scheduleGrishaPosition($el)">
+          <section class="stage" :id="'stage-' + stageIndex" x-data="{ seen: true }">
             <div class="stage-divider" :class="{ 'stage-divider--wedding': stageIndex === 5 }">
               <span x-text="String(stageIndex + 1).padStart(2, '0')"></span>
               <h2><span x-text="stage.title">Этап</span></h2>
@@ -50,9 +49,6 @@
                     src="./photo/images/jenih.png" alt="Жених" loading="eager">
                 </div>
               </template>
-            </div>
-            <div class="grisha-branch" x-show="stageIndex === 5">
-              <span>Гриша</span>
             </div>
             <template x-if="stageIndex === 3">
               <img class="globe-decoration"
@@ -96,6 +92,15 @@
           </section>
         </template>
       </div>
+      <section class="life-finale" aria-label="Конец истории">
+        <div class="life-finale__mark" aria-hidden="true">30</div>
+        <p class="eyebrow">Конец этой главы</p>
+        <h2>Тридцать лет.<br><em>И всё только начинается.</em></h2>
+        <p class="life-finale__text">Каждый кадр — часть большого и очень теплого пути.</p>
+        <button class="life-finale__button" type="button" @click="scrollToStage(0)">
+          Вернуться к началу
+        </button>
+      </section>
     </main>
 
     <button class="back-top" type="button" :class="{ 'back-top--visible': progress > 18 }" @click="scrollToStage(0)">
@@ -186,28 +191,6 @@
           }));
         },
 
-        scheduleGrishaPosition(stageElement) {
-          const update = () => {
-            const photoItems = stageElement.querySelectorAll(".photo-item");
-            if (!photoItems.length) return;
-
-            const grishaPhoto = photoItems.find((item) =>
-              item.querySelector("img")?.getAttribute("src") === "./photo/06-семья-и-сегодня/8а.jpg"
-            );
-            const anchorPhoto = grishaPhoto || photoItems[0];
-            const top = anchorPhoto.offsetTop + anchorPhoto.offsetHeight / 2;
-            stageElement.style.setProperty("--grisha-top", `${top}px`);
-          };
-
-          requestAnimationFrame(update);
-          setTimeout(update, 250);
-          setTimeout(update, 1200);
-          window.addEventListener("resize", update);
-          stageElement.querySelectorAll("img").forEach((image) => {
-            if (image.complete) update();
-            else image.addEventListener("load", update, { once: true });
-          });
-        },
 
         get photoCount() {
           return this.flatPhotos.length;
